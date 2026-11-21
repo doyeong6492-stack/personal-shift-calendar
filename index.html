@@ -291,7 +291,7 @@ button{border-color:#D4DEE3;background:#fff;color:#25333C}
  <div class="calc-toolbar"><strong id="calcMonth">월간 수당 계산</strong><button type="button" id="calcBack">근무표 ›</button></div>
  <p class="calc-info-note">※ 법정시간과 근무 인정시간을 기준으로 산정한 예상 수당입니다. 실제 근무시간·지급액과 다를 수 있으니 확인해 주세요.</p>
  <div class="calc-section calc-summary"><h2 id="calcGroup">3조 · 근무시간</h2><div class="calc-rows"><span>기본 법정시간</span><span class="number" id="calcBaseLegal">—</span><span>인정시간</span><span class="number" id="calcCredit">—</span><span class="calc-main">조정 법정시간</span><span class="calc-main number em" id="calcLegal">—</span><span>집계 근무시간</span><span class="number" id="calcWorked">—</span><span class="calc-main">시간외근무</span><span class="calc-main number em" id="calcOver">—</span></div></div>
- <div class="calc-section"><h2>근무일수 · 자동 집계</h2><div class="calc-counts"><div class="calc-count"><small>평일 주간</small><strong id="calcWeek">—</strong></div><div class="calc-count"><small>휴일 주간</small><strong id="calcHoliday">—</strong></div><div class="calc-count"><small>전체 야간</small><strong id="calcNight">—</strong></div></div><p class="calc-note" id="calcCountsNote"></p></div>
+ <div class="calc-section"><h2>근무일수 · 자동 집계</h2><div class="calc-counts"><div class="calc-count"><small>평일 주간</small><strong id="calcWeek">—</strong></div><div class="calc-count"><small>휴일 주간</small><strong id="calcHoliday">—</strong></div><div class="calc-count"><small>평일 야간</small><strong id="calcWeekNight">—</strong></div><div class="calc-count"><small>휴일 야간</small><strong id="calcHolidayNight">—</strong></div><div class="calc-count"><small>전체 야간</small><strong id="calcNight">—</strong></div></div><p class="calc-note" id="calcCountsNote"></p></div>
  <div class="calc-section"><h2>조별 수당 단가 · 원 단위 직접 입력</h2>
   <div class="calc-rate-row"><label for="rateOver">시간외<br>(원/시간)</label><input id="rateOver" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"><output id="payOver">—</output></div>
   <div class="calc-rate-row"><label for="rateNight">야간<br>(원/일)</label><input id="rateNight" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"><output id="payNight">—</output></div>
@@ -328,7 +328,7 @@ button{border-color:#D4DEE3;background:#fff;color:#25333C}
     <p><b>주간근무 후 야간 추가</b><br>주간 → <b>주간+야간</b></p>
   </div></div>
   <div class="guide-step"><span class="guide-n">4</span><div><strong>미리보기 확인 후 저장</strong><p>수정창의 <b>자동 집계 미리보기</b>를 확인하고 저장하세요. 원래 일정으로 되돌릴 때는 <b>변경 삭제</b>를 이용합니다. 메모는 필요할 때만 작성하면 됩니다.</p></div></div>
-  <div class="guide-step"><span class="guide-n">5</span><div><strong>수당 계산 및 백업</strong><p><b>수당 계산</b>에서 평일 주간·휴일 주간·전체 야간 근무일수와 인정시간을 확인하세요. 변경 내용은 이 기기에 저장되므로 <b>변경내역 백업</b>으로 파일을 따로 보관하세요.</p></div></div>
+  <div class="guide-step"><span class="guide-n">5</span><div><strong>수당 계산 및 백업</strong><p><b>수당 계산</b>에서 평일·휴일 주간 및 평일·휴일 야간 근무일수와 인정시간을 확인하세요. 변경 내용은 이 기기에 저장되므로 <b>변경내역 백업</b>으로 파일을 따로 보관하세요.</p></div></div>
   <div class="guide-alert"><b>ℹ️ 근무시간 및 수당 계산 안내</b><div>
     <p>인정시간은 예상 근무시간 계산에 사용하며, 실제 인정 여부와 급여 처리는 소속 기관의 기준을 따릅니다.</p>
     <p>※ <b>야간 연가 인정시간은 15시간 또는 16시간 적용 여부가 확인되지 않았으므로</b>, 실제 근무시간 및 수당 계산 결과에 오차가 발생할 수 있습니다.</p>
@@ -756,21 +756,21 @@ function calcRateNumber(id){var t=document.getElementById(id).value;return t==='
 function calcMoney(n){return Math.round(n).toLocaleString('ko-KR')+'원'}
 function isNonWorkCustom(s){return /연가|반가|공가|병가|휴가|교육|출장|조퇴|외출|휴직/.test(String(s||''))}
 function calcMonthData(){
- var days=new Date(Date.UTC(y,m,0)).getUTCDate(),week=0,holiday=0,night=0,paidNight=0,paidHoliday=0,legalDays=0,credit=0,notes=[];
+ var days=new Date(Date.UTC(y,m,0)).getUTCDate(),week=0,holiday=0,night=0,weekNight=0,holidayNight=0,paidNight=0,paidHoliday=0,legalDays=0,credit=0,notes=[];
  for(var d=1;d<=days;d++){
   var dt=new Date(Date.UTC(y,m-1,d)),dow=dt.getUTCDay(),key=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),isHoliday=dow===0||dow===6||!!(holidays[y]&&holidays[y][key]);
   if(!isHoliday)legalDays++;
   var v=changes[keyFor(y,m,d,group)]||{};
   function tally(mode,work){
    if(mode==='주간'){if(isHoliday){holiday++;if(work)paidHoliday++}else week++}
-   else if(mode==='야간'){night++;if(work)paidNight++}
+   else if(mode==='야간'){night++;if(isHoliday)holidayNight++;else weekNight++;if(work)paidNight++}
   }
   if((v.formatV28||v.creditType)){
    // 새 구조: 인정시간은 근무일수와 독립적. 법정시간만 차감합니다.
    credit+=Number(v.creditHours)||0;
    var newStatus=v.shift||baseStatus(y,m,d,group);
    if(newStatus==='주야'){tally('주간',true);tally('야간',true)}
-   else if(newStatus==='반가'){if(isHoliday)notes.push(d+'일: 휴일 반주 기록 확인 필요');if(isHoliday)holiday+=0.5;else week+=0.5;if(v.halfNight){night++;paidNight++}}
+   else if(newStatus==='반가'){if(isHoliday)notes.push(d+'일: 휴일 반주 기록 확인 필요');if(isHoliday)holiday+=0.5;else week+=0.5;if(v.halfNight){tally('야간',true)}}
    else tally(newStatus,true);
    continue;
   }
@@ -805,7 +805,7 @@ function calcMonthData(){
  // 총 주간일수에 소수 .5가 있으면 가산 1시간 부분만 올림 적용
  var total=week*8+night*15+Math.ceil(week+holiday-0.0000001);
  var baseLegal=legalDays*8,legal=baseLegal-credit,delta=total-legal;
- return {week:week,holiday:holiday,night:night,paidNight:paidNight,paidHoliday:paidHoliday,baseLegal:baseLegal,credit:credit,legal:legal,total:total,delta:delta,over:Math.max(0,delta),notes:notes};
+ return {week:week,holiday:holiday,night:night,weekNight:weekNight,holidayNight:holidayNight,paidNight:paidNight,paidHoliday:paidHoliday,baseLegal:baseLegal,credit:credit,legal:legal,total:total,delta:delta,over:Math.max(0,delta),notes:notes};
 }
 var currentCalc=null;
 function displayCalcPay(){
@@ -828,6 +828,8 @@ function showCalc(){
  document.getElementById('calcOver').textContent=currentCalc.over+'시간'+(currentCalc.delta<0?' (부족 '+(-currentCalc.delta)+'시간)':'');
  document.getElementById('calcWeek').textContent=currentCalc.week+'일';
  document.getElementById('calcHoliday').textContent=currentCalc.holiday+'일';
+ document.getElementById('calcWeekNight').textContent=currentCalc.weekNight+'일';
+ document.getElementById('calcHolidayNight').textContent=currentCalc.holidayNight+'일';
  document.getElementById('calcNight').textContent=currentCalc.night+'일';
  document.getElementById('calcCountsNote').textContent='수당 대상: 휴일 주간 '+currentCalc.paidHoliday+'일 · 실제 야간 '+currentCalc.paidNight+'일';
  ['Over','Night','Holiday'].forEach(function(s){document.getElementById('rate'+s).value=calcRatesAt(s.toLowerCase())});
