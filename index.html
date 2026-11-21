@@ -158,9 +158,11 @@ h1{font-size:19px!important;line-height:1.25;margin:3px 0 7px!important}
 .calc-summary{background:#eff6ff;border-color:#c7d9f8}
 .calc-summary .calc-main{border-top:1px solid #cbdcf4;padding-top:9px;margin-top:4px;font-size:16px;font-weight:800}
 .calc-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.calc-count{border:1px solid #e2e8f0;border-radius:9px;padding:10px 3px;text-align:center}
+.calc-count{border:1px solid #e2e8f0;border-radius:9px;padding:7px 3px;text-align:center}
 .calc-count small{display:block;color:#64748b;font-size:11px;white-space:nowrap}
-.calc-count strong{display:block;font-size:19px;margin-top:3px}
+.calc-count strong{display:block;font-size:19px;margin-top:2px}
+.calc-count.calc-count-total small{color:#8290a3}
+.calc-count.calc-count-total strong{color:#64748b;font-weight:650}
 .calc-rate-row{display:grid;grid-template-columns:minmax(0,.72fr) minmax(90px,1fr) minmax(110px,1.15fr);align-items:center;gap:6px;margin:9px 0}
 .calc-rate-row label{font-size:12px;font-weight:700;color:#334155}
 .calc-rate-row input{width:100%;box-sizing:border-box;border:1px solid #94a3b8;border-radius:8px;padding:9px 6px;min-width:0;font-size:15px;text-align:right;background:#fff;color:#0f172a}
@@ -291,7 +293,7 @@ button{border-color:#D4DEE3;background:#fff;color:#25333C}
  <div class="calc-toolbar"><strong id="calcMonth">월간 수당 계산</strong><button type="button" id="calcBack">근무표 ›</button></div>
  <p class="calc-info-note">※ 법정시간과 근무 인정시간을 기준으로 산정한 예상 수당입니다. 실제 근무시간·지급액과 다를 수 있으니 확인해 주세요.</p>
  <div class="calc-section calc-summary"><h2 id="calcGroup">3조 · 근무시간</h2><div class="calc-rows"><span>기본 법정시간</span><span class="number" id="calcBaseLegal">—</span><span>인정시간</span><span class="number" id="calcCredit">—</span><span class="calc-main">조정 법정시간</span><span class="calc-main number em" id="calcLegal">—</span><span>집계 근무시간</span><span class="number" id="calcWorked">—</span><span class="calc-main">시간외근무</span><span class="calc-main number em" id="calcOver">—</span></div></div>
- <div class="calc-section"><h2>근무일수 · 자동 집계</h2><div class="calc-counts"><div class="calc-count"><small>평일 주간</small><strong id="calcWeek">—</strong></div><div class="calc-count"><small>휴일 주간</small><strong id="calcHoliday">—</strong></div><div class="calc-count"><small>평일 야간</small><strong id="calcWeekNight">—</strong></div><div class="calc-count"><small>휴일 야간</small><strong id="calcHolidayNight">—</strong></div><div class="calc-count"><small>전체 야간</small><strong id="calcNight">—</strong></div></div><p class="calc-note" id="calcCountsNote"></p></div>
+ <div class="calc-section"><h2>근무일수 · 자동 집계</h2><div class="calc-counts"><div class="calc-count"><small>평일 주간</small><strong id="calcWeek">—</strong></div><div class="calc-count"><small>휴일 주간</small><strong id="calcHoliday">—</strong></div><div class="calc-count calc-count-total"><small>전체 주간</small><strong id="calcTotalDay">—</strong></div><div class="calc-count"><small>평일 야간</small><strong id="calcWeekNight">—</strong></div><div class="calc-count"><small>휴일 야간</small><strong id="calcHolidayNight">—</strong></div><div class="calc-count calc-count-total"><small>전체 야간</small><strong id="calcNight">—</strong></div></div><p class="calc-note" id="calcCountsNote"></p></div>
  <div class="calc-section"><h2>조별 수당 단가 · 원 단위 직접 입력</h2>
   <div class="calc-rate-row"><label for="rateOver">시간외<br>(원/시간)</label><input id="rateOver" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"><output id="payOver">—</output></div>
   <div class="calc-rate-row"><label for="rateNight">야간<br>(원/일)</label><input id="rateNight" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"><output id="payNight">—</output></div>
@@ -828,6 +830,7 @@ function showCalc(){
  document.getElementById('calcOver').textContent=currentCalc.over+'시간'+(currentCalc.delta<0?' (부족 '+(-currentCalc.delta)+'시간)':'');
  document.getElementById('calcWeek').textContent=currentCalc.week+'일';
  document.getElementById('calcHoliday').textContent=currentCalc.holiday+'일';
+ document.getElementById('calcTotalDay').textContent=(currentCalc.week+currentCalc.holiday)+'일';
  document.getElementById('calcWeekNight').textContent=currentCalc.weekNight+'일';
  document.getElementById('calcHolidayNight').textContent=currentCalc.holidayNight+'일';
  document.getElementById('calcNight').textContent=currentCalc.night+'일';
